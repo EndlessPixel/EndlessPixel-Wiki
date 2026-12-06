@@ -50,7 +50,7 @@
 ```json:line-numbers
 {
     "messages": [...],
-    "model": "qwen/qwen3-next-80b-a3b-instruct"
+    "model": "Qwen3.8-Flash-Next"
 }
 ```
 
@@ -80,7 +80,7 @@
 | messages[].content | string | ✅ | 对话文本内容 |
 | messages[].timestamp | number | ✅ | 毫秒级Unix时间戳 |
 | messages[].senderName | string | ✅ | 前端展示昵称，固定填`用户`/`EPBot` |
-| model | string | ❌ | 指定使用的模型ID，不传则使用默认模型 |
+| model | string | ❌ | 指定使用的模型 ID，不传则使用默认模型 `Qwen3.8-Flash-Next`；只允许 `/api/ai/models` 列出的指定模型，手填其它 ID 会被拒绝 |
 | deepThinking | boolean | ❌ | 是否启用深度思考，默认 `true`。传 `false` 时不注入思考提示词，模型直接给出正式回复，响应中不再包含思考过程 |
 | temperature | number | ❌ | 采样温度，范围 `0~2`，默认 `0.2`。越高越发散，越低越确定 |
 | top_p | number | ❌ | 核采样阈值，范围 `0~1`，默认 `0.7` |
@@ -157,7 +157,7 @@ data: [DONE]
         "status": 521,
         "code": "upstream_error",
         "detail": "{\"error\":{\"message\":\"Web server is returning an unknown error\"}}",
-        "model": "grok-4.7"
+        "model": "Qwen3.8-Flash-Next"
     }
 }
 ```
@@ -179,14 +179,14 @@ data: [DONE]
 | `bad_request` | 请求体格式错误（`messages` 缺失或不是数组） |
 | `invalid_params` | 采样参数越界 |
 | `invalid_model` | 模型 ID 非法 |
-| `config` | 服务端配置缺失（`API_KEY` 未设置、系统提示词读取失败） |
+| `config` | 服务端配置缺失（系统提示词读取失败、对应模型上游未配置） |
 | `upstream_unreachable` | 连不上上游 |
 | `upstream_timeout` | 上游响应头超时 |
 | `upstream_status` | 上游返回了非 2xx |
 | `upstream_stream` | 上游流式传输中途断开 |
 | `internal` | 服务端内部异常 |
 
-> **脱敏**：凭证类内容（`API_KEY`、`Bearer` token、`sk-` 开头的 key）会被替换成 `***`，
+> **脱敏**：凭证类内容（`Bearer` token、`sk-` 开头的 key、环境变量名）会被替换成 `***`，
 > 其余内容原样保留 —— 不再整条改写成「服务繁忙」之类的固定文案。
 
 #### 三、错误对照表
@@ -200,7 +200,7 @@ data: [DONE]
 | 采样参数越界 | `invalid_params` | 采样参数超出范围 | 无效的采样参数：temperature(0~2) / … | `false` |
 | 模型参数无效 | `invalid_model` | 传入不支持的模型ID | 无效的模型参数 | `false` |
 | 服务文件异常 | `config` | system.md 读取失败 | 系统提示词加载失败：<原始错误> | `true` |
-| 配置缺失 | `config` | 环境变量API_KEY为空 | 服务配置错误：环境变量 API_KEY 未设置 | `true` |
+| 配置缺失 | `config` | 系统提示词读取失败，或对应模型上游缺少凭证 | 服务配置错误：系统提示词加载失败 / 对应模型上游未配置 | `true` |
 | 网络连接失败 | `upstream_unreachable` | 上游接口DNS/连接失败 | 连接上游失败: <原始错误> | `true` |
 | 上游响应头超时 | `upstream_timeout` | 上游 60 秒内未返回响应头 | 上游 60000ms 内未返回响应头: <地址> | `true` |
 | 上游状态码 401/403 | `upstream_status` | 认证失败 | 上游服务返回 401：<上游原始信息> | `true` |
@@ -215,12 +215,12 @@ data: [DONE]
 
 #### 四、链路自检
 
-<Badge type="tip" text="GET" /> `https://www.endlesspixel.cn/api/ai/health`
+<Badge type="tip" text="GET" /> `https://www.endlesspixel.cn/api/ai/health?model=<模型ID>`
 
 AI 对话失败、且**属于服务端问题**（`serverSide !== false`）时，官方前端会在失败消息下方展示一条链路自检，标明断在哪一层：
 
 ```
-链路自检  浏览器 ✔  网站后端 ✔  代理服务器 ✔  上游服务 ❌
+链路自检  浏览器 ✔  网站后端 ✔  模型上游 ✔  上游服务 ❌
 ```
 
 ##### 返回示例
@@ -229,7 +229,7 @@ AI 对话失败、且**属于服务端问题**（`serverSide !== false`）时，
     "layers": [
         { "id": "browser",  "label": "浏览器",     "ok": true  },
         { "id": "backend",  "label": "网站后端",   "ok": true  },
-        { "id": "proxy",    "label": "代理服务器", "ok": true  },
+        { "id": "proxy",    "label": "模型上游",   "ok": true  },
         { "id": "upstream", "label": "上游服务",   "ok": false }
     ]
 }
@@ -241,58 +241,74 @@ AI 对话失败、且**属于服务端问题**（`serverSide !== false`）时，
 |----|----|------|
 | 浏览器 | `browser` | 恒 `true` —— 能把失败消息渲染出来就说明它在 |
 | 网站后端 | `backend` | 恒 `true` —— 能拿到本接口的响应就说明它在 |
-| 代理服务器 | `proxy` | `GET ${API_BASE_URL}/ping`，非 2xx 即 `false` |
+| 模型上游 | `proxy` | 按模型 ID 选择新疆幻城或 OpenRouter，读取 `/v1/models`（带 Bearer key）。非 2xx 即 `false` |
 | 上游服务 | `upstream` | **不单独探测**，恒 `false` |
 
 上游不探测的原因：能走到自检这一步，说明本次对话已经失败了 ——
-代理服务器不通，上游必然不可达；它通的时候，错误只可能出在上游。
+模型上游不通，上游必然不可达；它通的时候，错误只可能出在上游。
 所以自检永远只标记一个断点，它之后的层连带 ❌。
 
-`API_BASE_URL` 是服务端环境变量，不对外公开。对话、模型列表、自检、排行榜
-都指向同一台代理，只是路径不同，因此全站共用这一个地址。
+模型上游由服务端环境变量配置，不对外公开。现在只使用指定模型，不再有普通模型主代理；
+自检按模型 ID 走 `PAID_API_BASE_URL` 或 `OPENROUTER_API_KEY` 对应的上游。
 
 ##### 实现说明
 - 探测在**服务端**完成，前端只负责展示，因此不受 CORS 限制，也不会被浏览器拦截而误判 ❌。
 - 单次探测超时 3 秒。
-- 官方前端对结果有 30 秒缓存，同一次故障里的多条失败消息不会重复请求。
+- 官方前端对结果有 30 秒缓存，并按失败消息记录的模型 ID 分开缓存，不同渠道互不串线。
 - 本接口只负责「探测并如实回报」，是否展示由客户端根据失败原因决定。
 
 #### 五、可用模型列表
 
 <Badge type="tip" text="GET" /> `https://www.endlesspixel.cn/api/ai/models`
 
-获取当前可用的所有模型列表，返回格式遵循 OpenAI API 规范。
+获取当前可用的模型列表。列表是服务端人工指定的 8 个模型，不再拉取任何代理的 `/v1/models`，也不做模型过滤；返回格式遵循 OpenAI API 规范，并附带 `channel` 渠道标签。
 
 #### 返回示例
 ```json:line-numbers
 {
     "data": [
         {
-            "id": "qwen/qwen3-next-80b-a3b-instruct",
+            "id": "Qwen3.8-Flash-Next",
             "object": "model",
-            "created": 1626777600,
-            "owned_by": "custom"
+            "created": 0,
+            "owned_by": "qwen",
+            "channel": "huancheng",
+            "paid": true
         },
         {
-            "id": "deepseek-chat",
+            "id": "MiniMax-M3.1-Flash",
             "object": "model",
-            "created": 1626777600,
-            "owned_by": "deepseek"
+            "created": 0,
+            "owned_by": "minimax",
+            "channel": "huancheng",
+            "paid": true
+        },
+        {
+            "id": "recursive/flint-v1.1:free",
+            "object": "model",
+            "created": 0,
+            "owned_by": "recursive",
+            "channel": "openrouter",
+            "paid": true
         }
-    ],
-    "object": "list",
-    "success": true
+    ]
 }
 ```
 
-##### 模型使用建议
-⚠️ **并非所有模型都适合用于对话回复**，建议优先选择以下类型的模型：
-- 包含 `instruct`、`chat` 等关键词的模型
-- 主流厂商的通用对话模型（如 Qwen、DeepSeek、Gemini 等）
-- 参数规模适中的模型（7B-80B 通常效果较好）
-- 模型来自第三方供应商，不保障模型质量和可用性，请自行评估。
+##### 当前指定模型
 
-随意选择代码模型、嵌入模型、安全检测模型等专用模型可能导致回复质量不佳。
+| 模型 ID | 渠道 | 渠道说明 |
+|---------|------|---------|
+| `Qwen3.8-Flash-Next` | 新疆幻城·半免费 | 小厂半免费渠道，较稳定，响应速度中等 |
+| `step-5-preview` | 新疆幻城·半免费 | 小厂半免费渠道，较稳定，响应速度中等 |
+| `MiniMax-M3.1-Flash` | 新疆幻城·半免费 | 小厂半免费渠道，较稳定，响应速度中等 |
+| `recursive/flint-v1.1:free` | OpenRouter·付费 | 大厂付费渠道，稳定，响应快 |
+| `baidu/ernie-5.5-flash-preview:free` | OpenRouter·付费 | 大厂付费渠道，稳定，响应快 |
+| `particle-ai/particle-1:free` | OpenRouter·付费 | 大厂付费渠道，稳定，响应快 |
+| `nvidia/nemotron-3.5-lightning:free` | OpenRouter·付费 | 大厂付费渠道，稳定，响应快 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | OpenRouter·付费 | 大厂付费渠道，稳定，响应快 |
+
+⚠️ 对话接口只接受上表中的模型 ID；手填其它 ID 会返回 `invalid_model`。模型面板会显示渠道标签，鼠标悬停可查看完整说明。
 
 #### 六、前端集成示例
 
@@ -307,7 +323,7 @@ await fetchEventSource('/api/ai/chat', {
         messages: [
             { role: 'user', content: '你好', timestamp: Date.now(), senderName: '用户' }
         ],
-        model: 'qwen/qwen3-next-80b-a3b-instruct'  // 可选
+        model: 'Qwen3.8-Flash-Next'  // 可选，默认模型
     }),
     signal: controller.signal,
     onopen(response) {
@@ -354,7 +370,7 @@ console.log('Available models:', models);
 1. **流式响应处理**：需要持续拼接 `text-delta` 事件的 `delta`，直到收到 `[DONE]`
 2. **Token统计**：只在流末的 `usage` 事件中提供；上游未回传时该事件不出现
 3. **请求超时**：后端要求上游在 60 秒内返回响应头（`UPSTREAM_HEADER_TIMEOUT_MS`），超时即中断请求
-4. **模型选择**：不指定 `model` 字段时使用服务端默认模型
+4. **模型选择**：不指定 `model` 字段时使用服务端默认模型 `Qwen3.8-Flash-Next`，且只允许 `/api/ai/models` 列出的 ID
 5. **限流保护**：单IP每分钟最多10次请求，超过后会返回错误提示
 6. **失败归因**：错误事件的 `serverSide` 为 `false` 时属于请求侧问题，
    不要当作服务器故障报修；`true` 或字段缺省时再考虑走官方反馈渠道
@@ -362,5 +378,5 @@ console.log('Available models:', models);
    关闭后模型不再输出 `<thinking>` 块，响应里也不会有思考过程
 8. **错误信息不再包装**：`errorText` 与 `error.message` 直接给出原始原因，
    需要区分具体失败点时请读 `error.kind` / `status` / `code`，不要按文案做字符串匹配
-8. **采样参数**：`temperature` / `top_p` / `presence_penalty` / `frequency_penalty` 均可选，
+9. **采样参数**：`temperature` / `top_p` / `presence_penalty` / `frequency_penalty` 均可选，
    不传用默认值；传入的数值必须在各自范围内，否则返回 `400`
