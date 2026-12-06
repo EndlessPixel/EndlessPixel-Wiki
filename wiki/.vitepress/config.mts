@@ -51,7 +51,7 @@ export default defineConfig({
             text: '服务器指令', collapsed: false, items: [
               { text: '登录与注册', link: '/server_common/login' },
               { text: '自杀', link: '/server_common/killme' },
-              { text: '传送（已禁用）', link: '/server_common/tp' },
+              { text: '传送', link: '/server_common/tp' },
               { text: '深渊', link: '/server_common/void' },
               { text: '领地', link: '/server_common/dominion' },
               { text: '皮肤', link: '/server_common/skin' },

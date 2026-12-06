@@ -105,7 +105,7 @@
 以下物品为服务器自定义内容。物品贴图需要启用服务器物品材质包才能显示，说明见 [资源下载](https://www.endlesspixel.cn/downloads/resource-packs)。
 
 ::: warning
-服务器禁用传送功能，传送卷轴及相关基础物品不在可用物品范围内。
+传送卷轴类自定义物品未开放；服务器传送指令仍然可用。
 :::
 
 ## <img src="https://oddlama.github.io/vane/assets/vane-trifles/items/golden_sickle.png" alt="镰刀图标" width="32" /> 镰刀（Sickle）

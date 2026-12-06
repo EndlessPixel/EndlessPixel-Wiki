@@ -22,6 +22,7 @@
 - `/dominion set_env <name> <flag> <true|false>` — 设置环境规则。常用 `flag`：`weather`（天气）、`time`（昼夜更替）。
 - `/dominion set_guest <name> <flag> <true|false>` — 设置访客（非成员）的权限。常用 `flag`：`build`（建造）、`use`（使用容器/门）、`destroy`（破坏）。
 - `/dominion set_map_color <name> <color>` — 修改领地在动态地图上的显示颜色，如 `red`、`#00FF00`。
+- `/dominion set_tp <name>` — 将玩家当前位置设为领地的传送点（需站在领地内）。
 - `/dominion set_msg <name> <enter|leave> <message>` — 配置进出领地时的提示消息，支持颜色代码 `&a` 等。
 - `/dominion rename <name> <newName>` — 修改领地名称（不可与已有领地重名）。
 - `/dominion give <name> <player> [force]` — 将领地所有权转让给其他玩家。若对方领地数量已达上限，可加 `force` 强制转让。
@@ -48,6 +49,7 @@
 - `/dominion template_delete <template>` — 删除指定的权限模板（已应用的领地不受影响）。
 - `/dominion template_set_flag <template> <flag> <true|false>` — 为权限模板设置具体的权限规则。
 - `/dominion title_use <title_id>` — 激活已解锁的领地称号，称号通过成就或活动获得。
+- `/dominion tp <name>` — 传送至指定领地的传送点（需提前用 `set_tp` 设置）。
 
 ::: warning
 所有命令区分大小写，请正确输入。遇到问题可联系管理员帮助。
