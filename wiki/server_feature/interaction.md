@@ -118,7 +118,7 @@ html.dark .funcmode-list-wrap {
 
 <div class="funcmode-page">
 
-# 特殊交互功能
+# 服务器功能
 
 ## 🪑 坐下功能
 <div class="funcmode-card">
@@ -187,6 +187,50 @@ html.dark .funcmode-list-wrap {
 
 支持在**高炉**或**熔炉**中冶炼**原矿块**。这些物品所需的冶炼时间为单件物品的**9**倍，核心优势是节省背包与箱子存储空间，而非缩短冶炼耗时，适合**批量处理**矿物的玩家使用。
 
+</div>
+
+## 🚪 双扇门
+
+![双扇门演示](https://oddlama.github.io/vane/assets/gifs/double-doors.gif)
+
+<div class="funcmode-card">
+双开门会自动同步两侧，使两扇门同时开合。无论是玩家右键点击，还是红石信号参与其中，两侧都会保持一致。
+</div>
+
+## 🌱 更好的收获
+
+![更好的收获演示](https://oddlama.github.io/vane/assets/gifs/better-harvesting.gif)
+
+<div class="funcmode-card">
+右键点击完全长大的植物，即可立即收获并重新种植。有机会获得 1–3 件额外物品；如果植物有独特的种子，则不会掉落任何种子。
+</div>
+
+## 🔎 物品查找器
+
+![物品查找器演示](https://oddlama.github.io/vane/assets/gifs/find_item.gif)
+
+<div class="funcmode-card">
+物品查找器可以在附近所有容器和实体清单中搜索指定物品，例如：
+
+```text
+/finditem minecraft:enderpearl
+```
+
+如果背包里已经有同类型的物品，也可以在打开的背包里按住 Shift 右键点击它，直接搜索该物品类型。
+</div>
+
+## 📦 箱子分类
+
+![箱子分类演示](https://oddlama.github.io/vane/assets/gifs/chest-sorting.gif)
+
+<div class="funcmode-card">
+按下按钮时，距按钮 1 格半径内的所有类似箱子的容器都会被自动排序。范围相当于以按钮为中心的 3×3×3 立方体。
+</div>
+
+## 🌙 平滑夜跳
+
+<div class="funcmode-card">
+当世界中至少 50% 的玩家入睡后，夜晚便会被跳过，顺利过渡到第二天。
 </div>
 
 ::: warning
