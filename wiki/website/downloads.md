@@ -28,10 +28,11 @@
 
 ## 资源包
 
-`/downloads/resource-packs` 是单独的资源包页，两组 zip 放进去后需在游戏内启用。
+`/downloads/resource-packs` 是单独的资源包页，三组 zip 放进去后需在游戏内启用。
 
 - **EndlessPixel 成就语言包 v3.0**：把成就和进度文本翻译成中文。进服时一般会由服务器自动下发，只有自动下载失败才需要手动装；手动下载地址是 `https://sys.epmc.qzz.io/public/EPALP-3.0.zip`。
 - **Vane 物品材质包 v1.0**：自定义物品贴图，装上才会显示服务器自定义物品。不装也能玩，服务器不会强制。
+- **ViaBackwards Plus 材质包 v2.7.1**：旧客户端连接较新服务器时的物品图标兼容贴图。基于原版资源包机制，不需要模组；通过组件数据识别新版本物品并补齐 2D 物品栏图标与手持 3D 模型。支持 1.21.4 至 1.21.11+；1.21.4 需要 ViaBackwards 与 ViaVersion 5.9.0 或更高版本。请放在资源包列表最底层，方便其它材质包覆盖。下载地址：`https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone`。这是社区粉丝项目，不是 ViaBackwards 团队官方附加组件。
 
 ## 几个实际建议
 
